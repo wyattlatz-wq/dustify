@@ -3,23 +3,38 @@
 A browser-based falling-sand and cellular automata physics simulator with a built-in live element editor.
 
 **[Play on GitHub Pages](https://wyattlatz-wq.github.io/dustify/)** • **[Play on itch.io](https://kitkatzgalore.itch.io/dustify)**
+
 ![Dustify Gameplay](thumbnail.png)
 
 ## Features
 * **Built-in Element Creator:** Design and code custom elements directly inside the browser using JSON—no external tools required.
 * **Starter Templates:** Jump right in with one-click templates for **Powder**, **Liquid**, **Gas**, **Solid**, and **Explosive** elements, saved automatically in your browser.
-* **Realistic Physics & Chemistry:** Simulate density sorting, heat transfer, phase changes (melting, boiling, freezing), flammability, explosions, electricity conductivity, and custom particle reactions.
-* **Sandbox Tools:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and **Save/Load** support.
-* **Easy Sharing:** Use the **Copy as code** button to share your custom element definitions with friends.
+* **Realistic Physics & Chemistry:** Simulate density sorting, heat transfer, phase changes (melting, boiling, freezing, sublimation), flammability, explosions, electricity conductivity, and chemical reactions.
+* **Living Creatures:** Spawn **Ants**, **Worms**, **Termites**, **Spiders** (that spin sticky **Webs**), **Frogs**, **Fish**, and glowing **Fireflies** that interact with your sandbox ecosystem.
+* **Precision Building Tools:** Draw straight lines with **Shift + Drag**, hollow boxes with **Ctrl/Alt + Drag**, and filled rectangles with **Ctrl/Alt + Shift + Drag**.
+* **Sandbox Controls:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and **Save/Load** support.
+
+## Controls & Shortcuts
+* **Left Click / Drag:** Draw selected element or tool
+* **Right Click / Drag:** Erase particles
+* **Middle Click:** Pick/sample element under the cursor
+* **Shift + Drag:** Draw a straight line
+* **Ctrl / Alt + Drag:** Draw a hollow rectangle (**+ Shift** for a filled box)
+* **Scroll Wheel / `[` `]`:** Resize brush
+* **Space:** Pause / Resume simulation
+* **`.` (Period):** Step forward one frame
+* **`E`:** Select Eraser
+* **`Z`:** Undo last stroke
+* **`C`:** Clear canvas
+* **`H`:** Toggle Heat View
+* **`B`:** Toggle Brush Shape (Circle / Square)
+* **`Esc`:** Close element editor
 
 ## Creating Custom Elements
 1. Click **+ New element** in the top toolbar.
 2. Pick a starter template (`Powder`, `Liquid`, `Gas`, `Solid`, or `Explosive`) or write your own JSON.
 3. Customize properties like `density`, `temp`, `heat`, `burn`, `explode`, `conducts`, and `react` rules.
 4. Click **Add element** to test it immediately in the sandbox.
-
-## Running Locally
-Clone or download this repository and open `index.html` in any modern web browser.
 
 ## Community Elements & Modding
 Made a cool element using the **+ New element** editor? Submit it to be added to the official game!
@@ -30,3 +45,5 @@ Made a cool element using the **+ New element** editor? Submit it to be added to
 
 Favorite community submissions get added directly to Dustify's base element list.
 
+## Running Locally
+Clone or download this repository and open `index.html` in any modern web browser.
