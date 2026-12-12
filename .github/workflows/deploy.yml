@@ -23,4 +23,4 @@ jobs:
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_CREDENTIALS }}
         run: |
-          ./butler push . KitKatzGalore/dustify:html5
+          ./butler push . LoadedTaco18/dustify:html5
