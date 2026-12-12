@@ -1,0 +1,83 @@
+/* ============================================================================
+   DUSTIFY EXAMPLE ELEMENT PACK (example-pack.json)
+   ============================================================================
+   HOW TO USE THIS FILE:
+   1. Open Dustify and click "+ New element" in the top toolbar.
+   2. Click "Import pack (.json)" and select this file to load all 4 elements.
+   3. Open this file in any text editor (Notepad, VS Code) to copy, edit,
+      or add your own elements inside the [ ... ] list!
+
+   RULES FOR MAKING YOUR OWN PACK:
+   - The whole file must be wrapped in square brackets [ ... ].
+   - Each element is wrapped in curly braces { ... } and separated by a comma.
+   - Do NOT put a comma after the very last property or the very last element!
+   - Only "name", "phase", and "color" are required—everything else is optional.
+   ============================================================================ */
+
+[
+  // 1. BASIC POWDER: Shows required fields + custom density & info tooltip
+  {
+    "name": "moon_dust",          // Must be lowercase letters, numbers, or _
+    "label": "Moon Dust",         // Optional display name in the sidebar
+    "phase": "powder",            // "solid", "powder", "liquid", or "gas"
+    "color": ["#cfd6e6", "#b8c1d6"], // Single "#hex" or list of colors for texture
+    "density": 350,               // Water is 1000—anything under 1000 floats on water!
+    "slide": 0.8,                 // How easily piles spread sideways (0 to 1)
+    "glow": true,                 // Gives the particle a soft neon glow
+    "info": "Low-gravity glowing dust that floats on water."
+  },
+
+  // 2. REACTIVE LIQUID: Shows temperature phase changes (above/below) & reactions
+  {
+    "name": "honey",
+    "phase": "liquid",
+    "color": ["#e89b25", "#d98a18"],
+    "density": 1400,              // Sinks below water (1000) and oil (800)
+    "flow": 1,                    // Thick, slow liquid (1 = sticky, 8 = super runny)
+    "tags": ["organic"],          // Lets fire, acid, and creatures recognize it
+    "above": [160, "smoke"],      // Boils into smoke above 160°C
+    "below": [-10, "ice"],        // Freezes below -10°C
+    "react": [
+      // When honey touches water, it dissolves into more water (chance 0.05 = 5% per tick)
+      { "with": "water", "self": "water", "chance": 0.05 }
+    ],
+    "info": "Thick, slow-flowing liquid that dissolves in water and boils when heated."
+  },
+
+  // 3. FLAMMABLE GAS: Shows lifespan (life/dies) & burning behavior
+  {
+    "name": "neon_gas",
+    "label": "Neon Gas",
+    "phase": "gas",
+    "color": ["#ff4dff", "#d926ff"],
+    "density": 0.4,               // Air is 1.2—lower numbers rise faster
+    "glow": true,
+    "life":,           // Disappears after 180 to 320 simulation ticks
+    "dies": "empty",              // What it turns into when life runs out
+    "burn": {
+      "at": 150,                  // Ignites at 150°C
+      "chance": 0.8,              // Burns very fast
+      "time": 12,                 // Ticks it stays on fire
+      "heat": 950,                // Heat it gives off while burning
+      "into": "fire"              // Turns into fire when finished burning
+    },
+    "info": "Bright glowing gas that rises quickly and ignites easily."
+  },
+
+  // 4. EXPLOSIVE SOLID: Shows hardness, conductivity & custom explosions
+  {
+    "name": "plasma_core",
+    "label": "Plasma Core",
+    "phase": "solid",
+    "category": "Machines",       // Optional: puts it in a specific sidebar category
+    "color": ["#38f2ff", "#1cc8db"],
+    "hardness": 0.6,              // Blast resistance from 0 (fragile) to 1 (indestructible)
+    "conducts": true,             // Carries sparks from batteries!
+    "glow": true,
+    "explode": {
+      "at": 250,                  // Detonates when heated to 250°C or zapped
+      "radius": 18                // Explosion radius (1 to 30)
+    },
+    "info": "Conductive energy cell that detonates violently when sparked or heated."
+  }
+]
