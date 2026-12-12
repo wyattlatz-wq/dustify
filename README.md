@@ -41,6 +41,7 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 2. Pick a starter template (`Powder`, `Liquid`, `Gas`, `Solid`, or `Explosive`) or write your own JSON.
 3. Click **Add element** to test it immediately in the sandbox.
 4. Use **Export pack (.json)** to download all your custom elements as a `dustify-pack.json` file, **Import pack (.json)** to load someone else's pack, or **Delete** / **Delete all** to manage your custom list.
+* Want a commented template to learn how packs work? Download [example-pack.json](example-pack.json) and load it with **Import pack (.json)**!
 
 ## Community Elements & Modding
 Made a cool element using the **+ New element** editor? Submit it to be added to the official game!
