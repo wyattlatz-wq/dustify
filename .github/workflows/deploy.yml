@@ -15,5 +15,5 @@ jobs:
           BUTLER_CREDENTIALS: ${{ secrets.BUTLER_CREDENTIALS }}
           CHANNEL: html5
           ITCH_GAME: dustify
-          ITCH_USER: YOUR-ITCH-USERNAME
+          ITCH_USER: KitKatzGalore
           PACKAGE: ./
