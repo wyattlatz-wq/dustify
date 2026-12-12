@@ -199,9 +199,12 @@ canvas.addEventListener("pointerdown", e => {
   }
   try { canvas.setPointerCapture(e.pointerId); } catch {}
   locate(e); snapshot();
-  const box = e.altKey || e.ctrlKey || e.metaKey;
-  const line = !box && e.shiftKey;
-  Object.assign(pointer, { down: true, over: true, erase: e.button === 2, line, box, fill: box && e.shiftKey, lx: pointer.x, ly: pointer.y });
+  const modBox = e.altKey || e.ctrlKey || e.metaKey;
+  const modLine = !modBox && e.shiftKey;
+  const box = modBox || drawMode === 2 || drawMode === 3;
+  const line = !box && (modLine || drawMode === 1);
+  const fill = (modBox && e.shiftKey) || drawMode === 3;
+  Object.assign(pointer, { down: true, over: true, erase: e.button === 2, line, box, fill, lx: pointer.x, ly: pointer.y });
   if (!line && !box) paint();
 });
 canvas.addEventListener("pointermove", e => { locate(e); pointer.over = true; });
@@ -325,6 +328,14 @@ addEventListener("keydown", e => {
   else if (k === "b") $("shape")?.click();
   else if (e.key === "Escape") $("lab").hidden = true;
 });
+const MODES = ["Draw", "Line", "Box", "Fill"];
+let drawMode = 0;
+$("mode").onclick = () => {
+  drawMode = (drawMode + 1) % MODES.length;
+  $("mode").textContent = "Mode: " + MODES[drawMode];
+  $("mode").classList.toggle("on", drawMode > 0);
+};
+
 
 
 /* ---- element editor ---- */

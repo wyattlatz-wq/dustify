@@ -1,6 +1,6 @@
 :root{--bg:#101216;--panel:#181b21;--line:#2b303a;--text:#e6e3da;--dim:#8d93a0;--accent:#ffb347;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,sans-serif;height:100vh;height:100dvh;overflow:hidden;display:flex}
+body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,sans-serif;height:100vh;height:100dvh;overflow:hidden;display:flex;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:#222731;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
 button:hover{border-color:#59616f}
@@ -37,3 +37,4 @@ aside{width:232px;flex:none;background:var(--panel);border-left:1px solid var(--
 #lab table{border-collapse:collapse;width:100%;font-size:12px}
 #lab td{border-top:1px solid var(--line);padding:4px 6px 4px 0;vertical-align:top}
 #lab td:first-child{font-family:ui-monospace,monospace;color:var(--accent);white-space:nowrap}
+@media (max-width:860px){body{flex-direction:column}aside{width:auto;height:34vh;border-left:0;border-top:1px solid var(--line)}.grid{grid-template-columns:repeat(3,1fr)}#info{display:none}#bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}#bar>*{flex:none}button{padding:7px 11px}}
