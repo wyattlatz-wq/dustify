@@ -2,7 +2,7 @@
 
 A browser-based falling-sand and cellular automata physics simulator with a built-in live element editor.
 
-**[Play Dustify Live](https://wyattlatz-wq.github.io/dustify/)**
+**[Play on GitHub Pages](https://wyattlatz-wq.github.io/dustify/)** • **[Play on itch.io](https://kitkatzgalore.itch.io/dustify)**
 ![Dustify Gameplay](thumbnail.png)
 
 ## Features
