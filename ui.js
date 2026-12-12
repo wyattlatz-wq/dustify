@@ -520,7 +520,9 @@ $("packFile").onchange = async e => {
   const file = e.target.files?.[0];
   if (!file) return;
   try {
-    const parsed = JSON.parse(await file.text());
+    const raw = await file.text();
+    const clean = raw.replace(/\\"|"(?:\\"|[^"])*"|(\/\/.*|\/\*[\s\S]*?\*\/)/g, (m, c) => c ? "" : m);
+    const parsed = JSON.parse(clean);
     const items = Array.isArray(parsed) ? parsed : [parsed];
     if (!items.length) return msg("That JSON file has no elements.", true);
     let count = 0;
