@@ -304,6 +304,55 @@ $("load").onclick = () => {
     if (m && Registry.byName[m]) sim.mem[i] = Registry.byName[m].id;
   }
 };
+function packScene() {
+  const runs = [];
+  for (let i = 0; i < sim.type.length; i++) {
+    const n = Registry.list[sim.type[i]].name, t = Math.round(sim.temp[i] / 10) * 10, m = sim.mem[i] && n === "clone" ? Registry.list[sim.mem[i]].name : "", c = sim.tint[i] || 0;
+    const last = runs[runs.length - 1];
+    if (last && last[1] === n && last[2] === t && last[3] === m && last[4] === c) last[0]++;
+    else runs.push([1, n, t, m, c]);
+  }
+  return { w: W, h: H, runs };
+}
+
+function unpackScene(s) {
+  if (!s || !Array.isArray(s.runs)) return false;
+  snapshot(); sim.clear();
+  let p = 0;
+  for (const [count, name, t, m, c] of s.runs) for (let k = 0; k < count; k++, p++) {
+    const x = p % s.w, y = (p / s.w | 0) + (H - s.h), d = Registry.byName[name];
+    if (!d || !sim.inside(x, y)) continue;
+    const i = y * W + x;
+    if (d.id) sim.spawn(x, y, name);
+    sim.temp[i] = t;
+    if (m && Registry.byName[m]) sim.mem[i] = Registry.byName[m].id;
+    if (c) sim.tint[i] = c >>> 0;
+  }
+  return true;
+}
+
+$("share").onclick = async () => {
+  const code = "DUSTIFY1:" + btoa(JSON.stringify(packScene()));
+  try {
+    await navigator.clipboard.writeText(code);
+    flash($("share"), "Copied!");
+  } catch {
+    prompt("Copy your Dustify build code:", code);
+  }
+};
+
+$("importBtn").onclick = () => {
+  const raw = prompt("Paste a DUSTIFY1: build code:");
+  if (!raw) return;
+  try {
+    const clean = raw.trim().replace(/^DUSTIFY1:/, "");
+    const ok = unpackScene(JSON.parse(atob(clean)));
+    flash($("importBtn"), ok ? "Loaded!" : "Invalid code");
+  } catch {
+    flash($("importBtn"), "Invalid code");
+  }
+};
+
 function demo() {
   sim.clear();
   const box = (x0, y0, x1, y1, n, density = 1) => {
