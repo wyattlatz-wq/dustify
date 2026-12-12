@@ -15,6 +15,9 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 * **Precision Building Tools:** Draw straight lines, hollow boxes, and filled rectangles using keyboard modifiers or the on-screen **Mode** button.
 * **Desktop, Tablet & Mobile Ready:** Works smoothly with mouse, keyboard, Apple Pencil, or touchscreen controls.
 * **Sandbox Controls:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and **Save/Load** support.
+* **Shareable Build Codes:** Click **Share** to copy a `DUSTIFY1:` code of your world (including custom paint colors) and **Import** to load builds shared by others.
+* **Sandbox Controls:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and local **Save/Load** support.
+
 
 ## Controls & Shortcuts
 * **Left Click / Touch Drag:** Draw selected element or tool
