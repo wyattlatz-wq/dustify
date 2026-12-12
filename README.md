@@ -11,11 +11,12 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 * **Starter Templates:** Jump right in with one-click templates for **Powder**, **Liquid**, **Gas**, **Solid**, and **Explosive** elements, saved automatically in your browser.
 * **Realistic Physics & Chemistry:** Simulate density sorting, heat transfer, phase changes (melting, boiling, freezing, sublimation), flammability, explosions, electricity conductivity, and chemical reactions.
 * **Living Creatures:** Spawn **Ants**, **Worms**, **Termites**, **Spiders** (that spin sticky **Webs**), **Frogs**, **Fish**, and glowing **Fireflies** that interact with your sandbox ecosystem.
-* **Precision Building Tools:** Draw straight lines with **Shift + Drag**, hollow boxes with **Ctrl/Alt + Drag**, and filled rectangles with **Ctrl/Alt + Shift + Drag**.
+* **Precision Building Tools:** Draw straight lines, hollow boxes, and filled rectangles using keyboard modifiers or the on-screen **Mode** button.
+* **Desktop, Tablet & Mobile Ready:** Works smoothly with mouse, keyboard, Apple Pencil, or touchscreen controls.
 * **Sandbox Controls:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and **Save/Load** support.
 
 ## Controls & Shortcuts
-* **Left Click / Drag:** Draw selected element or tool
+* **Left Click / Touch Drag:** Draw selected element or tool
 * **Right Click / Drag:** Erase particles
 * **Middle Click:** Pick/sample element under the cursor
 * **Shift + Drag:** Draw a straight line
@@ -24,6 +25,7 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 * **Space:** Pause / Resume simulation
 * **`.` (Period):** Step forward one frame
 * **`E`:** Select Eraser
+* **`M`:** Cycle Draw Mode (`Draw` / `Line` / `Box` / `Fill`)
 * **`Z`:** Undo last stroke
 * **`C`:** Clear canvas
 * **`H`:** Toggle Heat View
