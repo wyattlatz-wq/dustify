@@ -11,6 +11,8 @@ define({ name: "ice", phase: "solid", color: ["#a6d4f5","#b7defa"], temp: -20, h
 define({ name: "plant", phase: "solid", color: ["#3f9b45","#358a3c","#4cac50"], heat: 0.15, hardness: 0.15, tags: ["organic"],
   burn: { at: 220, chance: 0.1, time: 60, heat: 550 }, react: [{ with: "water", other: "plant", chance: 0.04 }], info: "Drinks water and grows." });
 define({ name: "flower", phase: "solid", color: ["#ff7eb6","#ffd166","#c792ff"], hardness: 0.1, tags: ["organic"], hidden: true, burn: { at: 200, chance: 0.2, time: 30 } });
+define({ name: "concrete", phase: "solid", color: ["#9e9e9b","#92928f","#a8a8a5"], heat: 0.2, hardness: 0.92, above: [1400,"lava"] });
+
 
 /* ---------- powders ---------- */
 define({ name: "sand", phase: "powder", color: ["#dcc27a","#d1b56b","#e5cd8a"], density: 1600, above: [1700, "molten_glass"],
@@ -35,6 +37,9 @@ define({ name: "sprout", phase: "solid", color: "#6fbf4a", hidden: true, tags: [
     else { const j = c.set(dx, -1, "sprout"); c.sim.mem[j] = c.mem - 1; }
     c.mem = 0;
   } });
+define({ name: "cement", phase: "powder", color: ["#b5b5b0","#a8a8a3","#c2c2bd"], density: 1500, heat: 0.3, hardness: 0.25, above: [1450,"lava"],
+   react: [{ with: "water", self: "wet_cement", other: "empty", chance: 0.08 }] });
+
 
 /* ---------- liquids ---------- */
 define({ name: "water", phase: "liquid", color: ["#2f7fe0","#2a76d4","#378ae8"], density: 1000, heat: 0.5, flow: 6, tags: ["water","acidproof"], above: [100, "steam"], below: [0, "ice"], conducts: true });
@@ -50,6 +55,7 @@ define({ name: "acid", phase: "liquid", color: ["#a4f53a","#93e62e"], density: 1
   react: [{ with: "water", self: "water", chance: 0.02 }, { with: "*", except: ["#acidproof","fire","smoke","toxic_gas"], self: "toxic_gas", other: "empty", chance: 0.04 }],
   info: "Eats nearly everything except glass and wall." });
 define({ name: "liquid_nitrogen", phase: "liquid", color: ["#cfeaff","#dcf1ff"], density: 810, temp: -196, heat: 0.5, flow: 7, above: [-150, "empty"] });
+define({ name: "wet_cement", phase: "liquid", color: ["#787a77","#6f716e","#828481"], density: 2100, heat: 0.35, flow: 2, above: [95,"concrete"], below: [-5,"ice"], conducts: true });
 
 /* ---------- gases and energy ---------- */
 define({ name: "steam", phase: "gas", color: ["#c3cfdc","#b3c0d0"], density: 0.6, temp: 130, heat: 0.2, below: [60, "water"] });
@@ -86,6 +92,7 @@ define({ name: "clone", phase: "solid", category: "Machines", color: ["#c9a227",
 define({ name: "void", phase: "solid", category: "Machines", color: "#2a0f3d", hardness: 1, tags: ["acidproof"], info: "Swallows whatever touches it.",
   react: [{ with: "*", except: ["wall","clone"], other: "empty" }] });
 define({ name: "virus", phase: "liquid", category: "Machines", color: ["#e23fd0","#c931ba"], density: 1050, flow: 2, burn: { at: 150, chance: 0.2, time: 20 }, info: "Spreads through matter, then dies out. Fire kills it.",
+
   update(c) {
     if (!c.mem) c.mem = 400;
     const dx = c.rand(3) - 1, dy = c.rand(3) - 1, o = c.get(dx, dy);
