@@ -6,11 +6,12 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 
 ![Dustify Gameplay](thumbnail.png)
 
-## Features
+# Features
 * **Built-in Element Creator:** Design and code custom elements directly inside the browser using JSON—no external tools required.
 * **Starter Templates:** Jump right in with one-click templates for **Powder**, **Liquid**, **Gas**, **Solid**, and **Explosive** elements, saved automatically in your browser.
 * **Realistic Physics & Chemistry:** Simulate density sorting, heat transfer, phase changes (melting, boiling, freezing, sublimation), flammability, explosions, electricity conductivity, and chemical reactions.
 * **Living Creatures:** Spawn **Ants**, **Worms**, **Termites**, **Spiders** (that spin sticky **Webs**), **Frogs**, **Fish**, and glowing **Fireflies** that interact with your sandbox ecosystem.
+* **Custom Paint Tool:** Pick any color from the toolbar swatch and use the **Paint** tool to dye existing sand, liquids, and solids while keeping their physics intact.
 * **Precision Building Tools:** Draw straight lines, hollow boxes, and filled rectangles using keyboard modifiers or the on-screen **Mode** button.
 * **Desktop, Tablet & Mobile Ready:** Works smoothly with mouse, keyboard, Apple Pencil, or touchscreen controls.
 * **Sandbox Controls:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and **Save/Load** support.
@@ -44,6 +45,11 @@ Made a cool element using the **+ New element** editor? Submit it to be added to
 1. Create your element in-game and click **Copy as code**.
 2. Open the [Submit a Custom Element](../../issues/new?template=element-submission.yml) form and paste your element's JSON code.
 3. Or, fork the repo, add your element to `elements.js`, and open a **Pull Request**!
+
+Favorite community submissions get added directly to Dustify's base element list.
+
+## Running Locally
+Clone or download this repository and open `index.html` in any modern web browser.
 
 Favorite community submissions get added directly to Dustify's base element list.
 
