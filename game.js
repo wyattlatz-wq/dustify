@@ -79,7 +79,7 @@ class Sim {
     this.w = w; this.h = h; this.rng = rng; const n = w * h;
     this.type = new Uint16Array(n); this.temp = new Float32Array(n).fill(AMBIENT);
     this.life = new Uint16Array(n); this.burn = new Uint16Array(n); this.charge = new Uint8Array(n);
-    this.mem = new Uint16Array(n); this.shade = new Uint8Array(n);
+    this.mem = new Uint16Array(n); this.shade = new Uint8Array(n); this.tint = new Uint32Array(n);
     this.vx = new Float32Array(n); this.vy = new Float32Array(n);
     this.stamp = new Uint32Array(n); this.frame = 0; this.blasts = [];
     this.cell = new Cell(this);
@@ -91,7 +91,7 @@ class Sim {
   become(i, id, keepTemp = false) {
     const d = Registry.list[id];
     this.type[i] = id; this.burn[i] = 0; this.charge[i] = 0; this.mem[i] = 0; this.vx[i] = this.vy[i] = 0;
-    this.shade[i] = this.rng() * 16 | 0;
+    this.shade[i] = this.rng() * 16 | 0; this.tint[i] = 0;
     this.life[i] = d.life ? d.life[0] + this.rng() * (d.life[1] - d.life[0]) : 0;
     if (!keepTemp && d.temp !== undefined && d.temp > this.temp[i]) this.temp[i] = d.temp;
     this.stamp[i] = this.frame;
@@ -112,12 +112,13 @@ class Sim {
     t = this.charge[i]; this.charge[i] = this.charge[j]; this.charge[j] = t;
     t = this.mem[i]; this.mem[i] = this.mem[j]; this.mem[j] = t;
     t = this.shade[i]; this.shade[i] = this.shade[j]; this.shade[j] = t;
+    t = this.tint[i]; this.tint[i] = this.tint[j]; this.tint[j] = t;
     t = this.vx[i]; this.vx[i] = this.vx[j]; this.vx[j] = t;
     t = this.vy[i]; this.vy[i] = this.vy[j]; this.vy[j] = t;
     this.stamp[i] = this.stamp[j] = this.frame;
   }
   clear() {
-    for (const a of [this.type, this.life, this.burn, this.charge, this.mem, this.vx, this.vy]) a.fill(0);
+    for (const a of [this.type, this.life, this.burn, this.charge, this.mem, this.vx, this.vy, this.tint]) a.fill(0);
     this.temp.fill(AMBIENT); this.blasts.length = 0;
   }
 

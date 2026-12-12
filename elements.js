@@ -15,6 +15,7 @@ define({ name: "concrete", phase: "solid", color: ["#9e9e9b","#92928f","#a8a8a5"
 define({ name: "dry_ice", phase: "solid", color: ["#e3effa","#d2e3f5"], temp: -78, heat: 0.45, hardness: 0.35, above: [-50, "smoke"], info: "Sublimates straight into gas instead of melting." });
 define({ name: "sponge", phase: "solid", color: ["#e8c848","#d9b838"], hardness: 0.25, tags: ["organic"], burn: { at: 240, chance: 0.1, time: 80, into: "ash" }, react: [{ with: "#water", other: "empty", chance: 0.25 }, { with: "oil", other: "empty", chance: 0.2 }], info: "Absorbs water and oil." });
 define({ name: "web", phase: "solid", color: ["#e8edf2","#d5dce3"], hardness: 0.05, tags: ["organic"], burn: { at: 150, chance: 0.4, time: 10 }, info: "Sticky spider silk that traps bugs and burns easily." });
+define({ name: "gold", phase: "solid", color: ["#bea100","#ffbb00"], density: 7800, heat: 1, hardness: 0.85, conducts: true, above: [1060, "molten_gold"], info: "Shiny!" });
 
 
 /* ---------- powders ---------- */
@@ -74,6 +75,8 @@ define({ name: "fire", phase: "gas", color: ["#ffdc55","#ff9a1f","#ff5d14"], den
     if (o && (o.explode || (o.burn && c.chance((o.burn.chance || 0.05) * 3)))) c.sim.ignite(c.index(dx, dy));
     if (c.chance(0.008)) c.become("smoke");
   } });
+define({ name: "molten_gold", phase: "liquid", color: ["#ffd27a","#ffc45c"], density: 7000, temp: 1510, heat: 0.6, flow: 4, glow: true, conducts: true, below: [910, "gold"] });
+
 
 /* ---------- explosives and machines ---------- */
 define({ name: "tnt", label: "TNT", phase: "solid", category: "Machines", color: ["#c8352b","#b52d24"], hardness: 0.3, explode: { at: 300, radius: 14 }, info: "Set off by fire, heat or a spark." });

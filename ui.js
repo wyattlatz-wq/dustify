@@ -80,8 +80,8 @@ function render() {
   for (let i = 0; i < px.length; i++) {
     gpx[i] = 0;
     if (thermal) { px[i] = thermalColor(sim.temp[i]); continue; }
-    const d = L[sim.type[i]];
-    let [r, g, b] = palette(d)[sim.shade[i]];
+    const d = L[sim.type[i]], tint = sim.tint[i];
+    let [r, g, b] = tint ? [tint & 255, (tint >> 8) & 255, (tint >> 16) & 255] : palette(d)[sim.shade[i]];
     let lit = d.glow;
     if (d === fire) [r, g, b] = palette(d)[sim.life[i] > 24 ? 0 : sim.life[i] > 11 ? 1 : 2];
     else if (d.id && sim.temp[i] > 450 && !d.glow) {
@@ -155,12 +155,19 @@ const TOOLS = {
   push:  { label: "Push", color: "#d0d4dc", info: "Drag to fling powders and liquids.", apply: (i, dx, dy) => {
     const p = Registry.list[sim.type[i]].phase;
     if (sim.type[i] && (p === "powder" || p === "liquid")) { sim.vx[i] = Math.max(-5, Math.min(5, dx)); sim.vy[i] = Math.max(-5, Math.min(5, dy - 0.5)); }
+  } },
+  paint: { label: "Paint", color: "#ff4d6d", info: "Dye existing particles any custom color.", apply: i => {
+    if (!sim.type[i]) return;
+    const [r, g, b] = hex($("paintColor").value);
+    const f = 0.94 + ((sim.shade[i] * 7) % 16) / 130;
+    sim.tint[i] = rgb(Math.min(255, r * f | 0), Math.min(255, g * f | 0), Math.min(255, b * f | 0));
   } }
 };
+$("paintColor").oninput = () => select("paint");
 let selected = "sand", square = false, replace = false;
 const pointer = { x: 0, y: 0, lx: 0, ly: 0, down: false, over: false, erase: false };
 let undoState = null;
-const FIELDS = ["type","temp","life","burn","charge","mem","shade","vx","vy"];
+const FIELDS = ["type","temp","life","burn","charge","mem","shade","vx","vy","tint"];
 const snapshot = () => { undoState = FIELDS.map(f => sim[f].slice()); };
 
 function dab(cx, cy, dx, dy) {
