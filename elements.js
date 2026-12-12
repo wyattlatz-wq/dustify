@@ -108,6 +108,13 @@ define({ name: "virus", phase: "liquid", category: "Machines", color: ["#e23fd0"
     }
     if (c.chance(0.25) && --c.mem <= 1) { c.become("ash"); return true; }
   } });
+define({ name: "fan", phase: "solid", category: "Machines", color: ["#6f8699","#5c7285"], hardness: 0.95, info: "Blows strong wind into adjacent open space.",
+  update(c) {
+    const cx = c.i % c.sim.w, cy = c.i / c.sim.w | 0;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,-1],[0,1]]) {
+      if (c.is(dx, dy, "empty")) { c.sim.addWind(cx + dx * 2, cy + dy * 2, dx * 2.5, dy * 2.5); c.sim.addPressure(cx + dx * 2, cy + dy * 2, 1.5); }
+    }
+  } });
 
 
 /* ---------- creatures ---------- */

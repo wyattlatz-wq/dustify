@@ -80,6 +80,12 @@ function render() {
   for (let i = 0; i < px.length; i++) {
     gpx[i] = 0;
     if (thermal) { px[i] = thermalColor(sim.temp[i]); continue; }
+    if (showPress) {
+      const p = sim.press[sim.airAt(i % W, i / W | 0)];
+      const f = Math.min(1, Math.abs(p) / 12);
+      px[i] = p >= 0 ? rgb(22 + 230 * f | 0, 26 + 70 * f | 0, 36) : rgb(22, 26 + 120 * f | 0, 36 + 215 * f | 0);
+      continue;
+    }
     const d = L[sim.type[i]], tint = sim.tint[i];
     let [r, g, b] = tint ? [tint & 255, (tint >> 8) & 255, (tint >> 16) & 255] : palette(d)[sim.shade[i]];
     let lit = d.glow;
@@ -161,7 +167,12 @@ const TOOLS = {
     const [r, g, b] = hex($("paintColor").value);
     const f = 0.94 + ((sim.shade[i] * 7) % 16) / 130;
     sim.tint[i] = rgb(Math.min(255, r * f | 0), Math.min(255, g * f | 0), Math.min(255, b * f | 0));
-  } }
+  } },
+  wind: { label: "Wind", color: "#9ee7ff", info: "Drag to blow gusts of wind and shockwaves.", apply: (i, dx, dy) => {
+    const x = i % W, y = i / W | 0, scale = 1 / Math.max(1, +$("size").value * 0.5);
+    sim.addWind(x, y, dx * 0.9 * scale, dy * 0.9 * scale);
+    sim.addPressure(x, y, Math.hypot(dx, dy) * 0.35 * scale);
+  } },
 };
 $("paintColor").oninput = () => select("paint");
 let selected = "sand", square = false, replace = false;
@@ -280,6 +291,8 @@ $("shape").onclick = () => { square = !square; $("shape").textContent = square ?
 $("replace").onclick = () => { replace = !replace; $("replace").textContent = "Replace: " + (replace ? "on" : "off"); $("replace").classList.toggle("on", replace); };
 $("speed").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; $("speed").textContent = `Speed ${speed}×`; };
 $("thermal").onclick = () => { thermal = !thermal; $("thermal").classList.toggle("on", thermal); };
+let showPress = false;
+$("pressure").onclick = () => { showPress = !showPress; $("pressure").classList.toggle("on", showPress); };
 const flash = (btn, text) => { const old = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = text; setTimeout(() => btn.textContent = old, 1200); };
 $("save").onclick = () => {
   const runs = [];
@@ -444,6 +457,7 @@ addEventListener("keydown", e => {
   else if (k === "h") $("thermal")?.click();
   else if (k === "b") $("shape")?.click();
   else if (k === "m") $("mode")?.click();
+  else if (k === "p") $("pressure")?.click();
   else if (e.key === "Escape") $("lab").hidden = true;
 });
 const MODES = ["Draw", "Line", "Box", "Fill"];

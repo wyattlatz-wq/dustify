@@ -83,6 +83,10 @@ class Sim {
     this.vx = new Float32Array(n); this.vy = new Float32Array(n);
     this.stamp = new Uint32Array(n); this.frame = 0; this.blasts = [];
     this.cell = new Cell(this);
+    this.aw = Math.ceil(w / 4); this.ah = Math.ceil(h / 4);
+    const an = this.aw * this.ah;
+    this.press = new Float32Array(an); this.pressNext = new Float32Array(an);
+    this.windX = new Float32Array(an); this.windY = new Float32Array(an);
   }
   chance(p) { return this.rng() < p; }
   inside(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
@@ -118,14 +122,39 @@ class Sim {
     this.stamp[i] = this.stamp[j] = this.frame;
   }
   clear() {
-    for (const a of [this.type, this.life, this.burn, this.charge, this.mem, this.vx, this.vy, this.tint]) a.fill(0);
+    for (const a of [this.type, this.life, this.burn, this.charge, this.mem, this.vx, this.vy, this.tint, this.press, this.windX, this.windY]) a.fill(0);
     this.temp.fill(AMBIENT); this.blasts.length = 0;
   }
+  airAt(x, y) { return (y >> 2) * this.aw + (x >> 2); }
+  addPressure(x, y, amt) { if (this.inside(x, y)) this.press[this.airAt(x, y)] += amt; }
+  addWind(x, y, fx, fy) {
+    if (!this.inside(x, y)) return;
+    const a = this.airAt(x, y);
+    this.windX[a] = Math.max(-8, Math.min(8, this.windX[a] + fx));
+    this.windY[a] = Math.max(-8, Math.min(8, this.windY[a] + fy));
+  }
+  stepAir() {
+    const { aw, ah, press, pressNext, windX, windY, type } = this, L = Registry.list;
+    for (let ay = 0; ay < ah; ay++) for (let ax = 0; ax < aw; ax++) {
+      const a = ay * aw + ax;
+      const blocked = L[type[(ay * 4) * this.w + (ax * 4)]]?.phase === "solid";
+      if (blocked) { pressNext[a] = press[a] * 0.4; windX[a] *= 0.3; windY[a] *= 0.3; continue; }
+      const pL = ax > 0 ? press[a - 1] : 0, pR = ax + 1 < aw ? press[a + 1] : 0;
+      const pU = ay > 0 ? press[a - aw] : 0, pD = ay + 1 < ah ? press[a + aw] : 0;
+      windX[a] = (windX[a] + (pL - pR) * 0.32) * 0.85;
+      windY[a] = (windY[a] + (pU - pD) * 0.32) * 0.85;
+      const next = ((pL + pR + pU + pD) * 0.25) * 0.88;
+      pressNext[a] = Math.abs(next) < 0.02 ? 0 : next;
+    }
+    this.press.set(pressNext);
+  }
+
 
   step() {
     this.frame++;
     this.electricity();
     this.conduct();
+    this.stepAir();
     const { w, h, type, stamp, frame } = this;
     for (let y = h - 1; y >= 0; y--) {
       const ltr = (frame + y) & 1;
@@ -279,6 +308,10 @@ class Sim {
 
   moveFalling(i, x, y, d) {
     const { w, h, vx, vy } = this;
+    const a = this.airAt(x, y), wx = this.windX[a], wy = this.windY[a];
+    const drag = d.phase === "powder" ? 1400 / Math.max(250, d.density) : 0.7;
+    if (Math.abs(wx) > 0.05) vx[i] = Math.max(-6, Math.min(6, vx[i] + wx * 0.65 * drag));
+    if (Math.abs(wy) > 0.05) vy[i] = Math.max(-6, Math.min(6, vy[i] + wy * 0.65 * drag));
     const below = y + 1 < h && this.canEnter(d, i + w, 1);
     if (below || vy[i] < 0) vy[i] = Math.min(vy[i] + 0.2, 5);
     else vy[i] = 0;
@@ -314,9 +347,11 @@ class Sim {
   }
 
   moveGas(i, x, y, d) {
+    const a = this.airAt(x, y), wx = this.windX[a], wy = this.windY[a];
     const up = d.density < Registry.list[0].density ? -1 : 1;
     const r = this.rng();
-    const dx = (this.rng() * 3 | 0) - 1, dy = r < 0.6 ? up : r < 0.9 ? 0 : -up;
+    let dx = Math.abs(wx) > 0.25 && this.chance(Math.min(0.85, Math.abs(wx) * 0.3)) ? Math.sign(wx) : (this.rng() * 3 | 0) - 1;
+    let dy = Math.abs(wy) > 0.25 && this.chance(Math.min(0.85, Math.abs(wy) * 0.3)) ? Math.sign(wy) : (r < 0.6 ? up : r < 0.9 ? 0 : -up);
     if ((!dx && !dy) || !this.inside(x + dx, y + dy)) return;
     const j = i + dy * this.w + dx;
     if (this.canEnter(d, j, dy)) this.swap(i, j);
