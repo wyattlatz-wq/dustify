@@ -20,3 +20,12 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 
 ## Running Locally
 Clone or download this repository and open `index.html` in any modern web browser.
+
+## Community Elements & Modding
+Made a cool element using the **+ New element** editor? Submit it to be added to the official game!
+
+1. Create your element in-game and click **Copy as code**.
+2. Open a [New Issue](../../issues/new) on this repository and paste your element's JSON code (plus a short description of what it does).
+3. Or, fork the repo, add your element to `elements.js`, and open a **Pull Request**!
+
+Favorite community submissions get added directly to Dustify's base element list.
