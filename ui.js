@@ -333,6 +333,7 @@ addEventListener("keydown", e => {
   else if (k === "c") $("clear")?.click();
   else if (k === "h") $("thermal")?.click();
   else if (k === "b") $("shape")?.click();
+  else if (k === "m") $("mode")?.click();
   else if (e.key === "Escape") $("lab").hidden = true;
 });
 const MODES = ["Draw", "Line", "Box", "Fill"];
