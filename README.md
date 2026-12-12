@@ -18,6 +18,8 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 * **Shareable Build Codes:** Click **Share** to copy a `DUSTIFY1:` code of your world (including custom paint colors) and **Import** to load builds shared by others.
 * **Sandbox Controls:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and local **Save/Load** support.
 * **5 Preset Worlds:** Jump straight into **Classic Demo**, **Ant Farm**, **Spider Cave**, **Volcano**, or **Bomb Lab** from the **Worlds…** menu.
+* **Air Pressure & Wind Physics:** Explosions, fires, **Fans**, and the **Wind** tool create real airflow and shockwaves—toggle **Pressure View (`P`)** to see pressure waves in real time.
+
 
 ## Controls & Shortcuts
 * **Left Click / Touch Drag:** Draw selected element or tool
@@ -35,6 +37,7 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 * **`H`:** Toggle Heat View
 * **`B`:** Toggle Brush Shape (Circle / Square)
 * **`Esc`:** Close element editor
+* **`P`:** Toggle Pressure View
 
 ## Creating & Sharing Custom Element Packs
 1. Click **+ New element** in the top toolbar.
