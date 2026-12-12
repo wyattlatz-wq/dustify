@@ -1,0 +1,59 @@
+name: Submit a Custom Element
+description: Share a custom element you made in Dustify to be considered for the base game!
+title: "[Element]: "
+labels: ["community-element"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for creating an element for **Dustify**! Fill out the details below so we can test it out.
+
+  - type: input
+    id: element-name
+    attributes:
+      label: Element Name
+      description: What is your element called?
+      placeholder: e.g., Sodium, Dry Ice, Napalm
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Phase / Category
+      options:
+        - Powder
+        - Liquid
+        - Solid
+        - Gas
+        - Explosive / Special
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: How It Works & Reactions
+      description: Briefly describe what your element does, its temperature behavior, and what it reacts with.
+      placeholder: e.g., Floats on water, heats up on contact, and explodes into fire and hydrogen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: element-code
+    attributes:
+      label: Element JSON / Code
+      description: Click "Copy as code" inside Dustify's element editor and paste it below.
+      render: json
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Submission Check
+      options:
+        - label: I tested this element in Dustify and it works without errors.
+          required: true
+        - label: I'm okay with this element being added to Dustify's open-source repository.
+          required: true
