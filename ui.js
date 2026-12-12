@@ -353,23 +353,84 @@ $("importBtn").onclick = () => {
   }
 };
 
-function demo() {
-  sim.clear();
-  const box = (x0, y0, x1, y1, n, density = 1) => {
-    for (let y = y0 * H | 0; y < y1 * H; y++) for (let x = x0 * W | 0; x < x1 * W; x++) if (Math.random() < density) sim.spawn(x, y, n);
-  };
-  box(0, .97, 1, 1, "stone");
-  box(.04, .75, .06, .97, "glass"); box(.34, .75, .36, .97, "glass");
-  box(.06, .87, .34, .97, "water"); box(.06, .83, .34, .87, "oil");
-  box(.15, .12, .23, .28, "sand", .45);
-  box(.44, .72, .46, .97, "wood"); box(.58, .72, .60, .97, "wood"); box(.42, .69, .62, .72, "wood");
-  box(.47, .93, .57, .97, "coal");
-  box(.72, .90, .82, .97, "tnt");
-  box(.82, .955, .94, .97, "metal");
-  box(.68, .45, .96, .47, "stone"); box(.68, .38, .70, .45, "stone"); box(.94, .38, .96, .45, "stone");
-  box(.72, .38, .92, .45, "lava");
-}
-$("demo").onclick = () => { snapshot(); demo(); };
+const PRESETS = {
+  demo() {
+    const box = (x0, y0, x1, y1, n, d = 1) => {
+      for (let y = y0 * H | 0; y < y1 * H; y++) for (let x = x0 * W | 0; x < x1 * W; x++) if (Math.random() < d) sim.spawn(x, y, n);
+    };
+    box(0, .97, 1, 1, "stone");
+    box(.04, .75, .06, .97, "glass"); box(.34, .75, .36, .97, "glass");
+    box(.06, .87, .34, .97, "water"); box(.06, .83, .34, .87, "oil");
+    box(.15, .12, .23, .28, "sand", .45);
+    box(.44, .72, .46, .97, "wood"); box(.58, .72, .60, .97, "wood"); box(.42, .69, .62, .72, "wood");
+    box(.47, .93, .57, .97, "coal");
+    box(.72, .90, .82, .97, "tnt");
+    box(.82, .955, .94, .97, "metal");
+    box(.68, .45, .96, .47, "stone"); box(.68, .38, .70, .45, "stone"); box(.94, .38, .96, .45, "stone");
+    box(.72, .38, .92, .45, "lava");
+  },
+  antfarm() {
+    const box = (x0, y0, x1, y1, n, d = 1) => {
+      for (let y = y0 * H | 0; y < y1 * H; y++) for (let x = x0 * W | 0; x < x1 * W; x++) if (Math.random() < d) sim.spawn(x, y, n);
+    };
+    box(.12, .18, .14, .96, "glass"); box(.86, .18, .88, .96, "glass"); box(.12, .96, .88, .99, "glass");
+    box(.14, .42, .86, .96, "sand");
+    box(.20, .38, .80, .42, "mud", .7);
+    box(.25, .35, .75, .38, "seed", .12);
+    box(.30, .45, .70, .55, "ant", .025);
+    box(.30, .65, .70, .80, "worm", .015);
+  },
+  spidercave() {
+    const box = (x0, y0, x1, y1, n, d = 1) => {
+      for (let y = y0 * H | 0; y < y1 * H; y++) for (let x = x0 * W | 0; x < x1 * W; x++) if (Math.random() < d) sim.spawn(x, y, n);
+    };
+    box(0, 0, 1, .06, "stone"); box(0, .94, 1, 1, "stone");
+    box(0, 0, .04, 1, "stone"); box(.96, 0, 1, 1, "stone");
+    box(.18, .06, .22, .38, "stone"); box(.52, .06, .56, .32, "stone"); box(.78, .06, .82, .42, "stone");
+    box(.35, .86, .68, .94, "water");
+    box(.42, .88, .60, .92, "fish", .05);
+    box(.15, .10, .85, .25, "spider", .015);
+    box(.15, .35, .85, .75, "firefly", .018);
+    box(.10, .88, .30, .94, "frog", .03);
+  },
+  volcano() {
+    const box = (x0, y0, x1, y1, n, d = 1) => {
+      for (let y = y0 * H | 0; y < y1 * H; y++) for (let x = x0 * W | 0; x < x1 * W; x++) if (Math.random() < d) sim.spawn(x, y, n);
+    };
+    box(0, .95, 1, 1, "stone");
+    for (let k = 0; k < 14; k++) {
+      const m = k * .018;
+      box(.20 + m, .92 - k * .035, .38, .95 - k * .035, "stone");
+      box(.54, .92 - k * .035, .72 - m, .95 - k * .035, "stone");
+    }
+    box(.38, .55, .54, .95, "lava");
+    box(.40, .48, .52, .55, "gunpowder", .35);
+    box(.04, .82, .22, .95, "water");
+    box(.76, .75, .79, .95, "wood"); box(.88, .75, .91, .95, "wood"); box(.74, .71, .93, .75, "concrete");
+  },
+  bomblab() {
+    const box = (x0, y0, x1, y1, n, d = 1) => {
+      for (let y = y0 * H | 0; y < y1 * H; y++) for (let x = x0 * W | 0; x < x1 * W; x++) if (Math.random() < d) sim.spawn(x, y, n);
+    };
+    box(0, .96, 1, 1, "wall");
+    box(.15, .65, .18, .96, "concrete"); box(.42, .65, .45, .96, "concrete"); box(.15, .61, .45, .65, "concrete");
+    box(.22, .84, .38, .96, "tnt");
+    box(.58, .72, .61, .96, "glass"); box(.82, .72, .85, .96, "glass"); box(.58, .93, .85, .96, "glass");
+    box(.61, .78, .82, .93, "water");
+    box(.64, .74, .79, .77, "sodium", .4);
+    box(.05, .945, .22, .96, "fuse");
+    box(.03, .92, .05, .96, "battery");
+  }
+};
+const demo = () => { sim.clear(); PRESETS.demo(); };
+
+$("preset").onchange = e => {
+  const fn = PRESETS[e.target.value];
+  if (!fn) return;
+  snapshot(); sim.clear(); fn();
+  e.target.value = "";
+};
+
 addEventListener("keydown", e => {
   if (e.target.matches("input,textarea,select") || e.ctrlKey || e.metaKey) return;
   const k = e.key.toLowerCase();

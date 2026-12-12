@@ -39,3 +39,5 @@ aside{width:232px;flex:none;background:var(--panel);border-left:1px solid var(--
 #lab td:first-child{font-family:ui-monospace,monospace;color:var(--accent);white-space:nowrap}
 @media (max-width:860px){body{flex-direction:column}aside{width:auto;height:34vh;border-left:0;border-top:1px solid var(--line)}.grid{grid-template-columns:repeat(3,1fr)}#info{display:none}#bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}#bar>*{flex:none}button{padding:7px 11px}}
 #paintColor{width:30px;height:28px;padding:2px;background:#222731;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+button,select{background:#222731;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover,select:hover{border-color:#59616f}
