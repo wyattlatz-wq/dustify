@@ -36,7 +36,7 @@
     "flow": 1,                    // Thick, slow liquid (1 = sticky, 8 = super runny)
     "tags": ["organic"],          // Lets fire, acid, and creatures recognize it
     "above": [160, "smoke"],      // Boils into smoke above 160°C
-    "below": [-10, "ice"],        // Freezes below -10°C
+    "below": [-10, "ice"],        // Freezes into solid wax below -10°C
     "react": [
       // When honey touches water, it dissolves into more water (chance 0.05 = 5% per tick)
       { "with": "water", "self": "water", "chance": 0.05 }
@@ -52,7 +52,7 @@
     "color": ["#ff4dff", "#d926ff"],
     "density": 0.4,               // Air is 1.2—lower numbers rise faster
     "glow": true,
-    "life":,           // Disappears after 180 to 320 simulation ticks
+    "life":[180, 320],           // Disappears after 180 to 320 simulation ticks
     "dies": "empty",              // What it turns into when life runs out
     "burn": {
       "at": 150,                  // Ignites at 150°C
@@ -75,7 +75,7 @@
     "conducts": true,             // Carries sparks from batteries!
     "glow": true,
     "explode": {
-      "at": 250,                  // Detonates when heated to 250°C or zapped
+      "at": 250,                  // Detonates when heated to 250°C
       "radius": 18                // Explosion radius (1 to 30)
     },
     "info": "Conductive energy cell that detonates violently when sparked or heated."

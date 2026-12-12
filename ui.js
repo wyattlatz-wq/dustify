@@ -177,9 +177,16 @@ const TOOLS = {
 $("paintColor").oninput = () => select("paint");
 let selected = "sand", square = false, replace = false;
 const pointer = { x: 0, y: 0, lx: 0, ly: 0, down: false, over: false, erase: false };
-let undoState = null;
+const undoStack = [], redoStack = [];
+const MAX_UNDO = 15;
 const FIELDS = ["type","temp","life","burn","charge","mem","shade","vx","vy","tint"];
-const snapshot = () => { undoState = FIELDS.map(f => sim[f].slice()); };
+const grabState = () => FIELDS.map(f => sim[f].slice());
+const applyState = s => { FIELDS.forEach((f, k) => sim[f].set(s[k])); sim.blasts.length = 0; };
+const snapshot = () => {
+  undoStack.push(grabState());
+  if (undoStack.length > MAX_UNDO) undoStack.shift();
+  redoStack.length = 0;
+};
 
 function dab(cx, cy, dx, dy) {
   const r = +$("size").value, name = pointer.erase ? "empty" : selected, tool = TOOLS[name];
@@ -286,7 +293,18 @@ const togglePause = () => { paused = !paused; $("pause").textContent = paused ? 
 $("pause").onclick = togglePause;
 $("step").onclick = () => { if (!paused) togglePause(); sim.step(); };
 $("clear").onclick = () => { snapshot(); sim.clear(); };
-$("undo").onclick = () => { if (undoState) { FIELDS.forEach((f, k) => sim[f].set(undoState[k])); sim.blasts.length = 0; } };
+$("undo").onclick = () => {
+  const state = undoStack.pop();
+  if (!state) return;
+  redoStack.push(grabState());
+  applyState(state);
+};
+$("redo").onclick = () => {
+  const state = redoStack.pop();
+  if (!state) return;
+  undoStack.push(grabState());
+  applyState(state);
+};
 $("shape").onclick = () => { square = !square; $("shape").textContent = square ? "Square" : "Circle"; };
 $("replace").onclick = () => { replace = !replace; $("replace").textContent = "Replace: " + (replace ? "on" : "off"); $("replace").classList.toggle("on", replace); };
 $("speed").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; $("speed").textContent = `Speed ${speed}×`; };
@@ -453,6 +471,7 @@ addEventListener("keydown", e => {
   else if (e.key === "]") $("size").value = +$("size").value + 1;
   else if (k === "e") select("empty");
   else if (k === "z") $("undo")?.click();
+  else if (k === "y") $("redo")?.click();
   else if (k === "c") $("clear")?.click();
   else if (k === "h") $("thermal")?.click();
   else if (k === "b") $("shape")?.click();
@@ -498,7 +517,7 @@ function listMine() {
       const d = Registry.byName[name];
       for (let i = 0; i < sim.type.length; i++) { if (sim.type[i] === d.id) sim.become(i, 0); if (sim.mem[i] === d.id && Registry.list[sim.type[i]].name === "clone") sim.mem[i] = 0; }
       d.hidden = true; d.react = []; d.above = d.below = d.dies = d.burn = undefined; custom.delete(name);
-      Registry.compile(); undoState = null; if (selected === name) selected = "sand";
+      Registry.compile(); undoStack.length = 0; redoStack.length = 0; redoStack.length = 0; if (selected === name) selected = "sand";
       persistCustom(); buildPalette(); listMine(); msg(`Deleted ${name}.`);
     };
     row.append(edit, del); return row;
@@ -560,7 +579,7 @@ $("clearPack").onclick = () => {
     d.hidden = true; d.react = []; d.above = d.below = d.dies = d.burn = undefined;
     custom.delete(name);
   }
-  Registry.compile(); undoState = null; selected = "sand";
+  Registry.compile(); undoStack.length = 0; selected = "sand";
   persistCustom(); buildPalette(); listMine();
   msg("Deleted all custom elements.");
 };
