@@ -2,7 +2,7 @@
 
 A browser-based falling-sand and cellular automata physics simulator with a built-in live element editor.
 
-**[Play on GitHub Pages](https://wyattlatz-wq.github.io/dustify/)** • **[Play on itch.io](https://loadedtaco18.itch.io/dustify)**
+**<a href="https://wyattlatz-wq.github.io/dustify/" target="_blank" rel="noopener noreferrer">Play on GitHub Pages</a>** • **<a href="https://loadedtaco18.itch.io/dustify" target="_blank" rel="noopener noreferrer">Play on itch.io</a>**
 
 ![Dustify Gameplay](thumbnail.png)
 
