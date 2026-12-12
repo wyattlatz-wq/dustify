@@ -56,6 +56,12 @@
   <div class="row" id="templates"></div>
   <textarea id="json" spellcheck="false" aria-label="Element definition (JSON)"></textarea>
   <div class="row"><button id="add" class="on">Add element</button><button id="copy">Copy as code</button></div>
+  <div class="row">
+    <button id="exportPack" title="Download all your custom elements as a .json file">Export pack (.json)</button>
+    <button id="importPack" title="Load a .json element pack file">Import pack (.json)</button>
+    <button id="clearPack" title="Delete all custom elements">Delete all</button>
+    <input id="packFile" type="file" accept=".json,application/json" hidden>
+  </div>
   <div id="msg" role="status"></div>
   <div id="mine"></div>
   <p><b>Fields</b> (only <code>name</code>, <code>phase</code> and <code>color</code> are required)</p>

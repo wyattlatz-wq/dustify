@@ -504,6 +504,51 @@ $("copy").onclick = async () => {
     catch { $("json").value = code; $("json").select(); msg("Copy the selected text."); }
   } catch (e) { msg(e.message, true); }
 };
+$("exportPack").onclick = () => {
+  if (!custom.size) return msg("No custom elements to export yet.", true);
+  const data = JSON.stringify([...custom.values()], null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "dustify-pack.json"; a.click();
+  URL.revokeObjectURL(url);
+  msg(`Exported ${custom.size} custom element${custom.size === 1 ? "" : "s"} to dustify-pack.json.`);
+};
+
+$("importPack").onclick = () => { $("packFile").value = ""; $("packFile").click(); };
+$("packFile").onchange = async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const items = Array.isArray(parsed) ? parsed : [parsed];
+    if (!items.length) return msg("That JSON file has no elements.", true);
+    let count = 0;
+    for (const src of items) { addCustom(src); count++; }
+    shades.clear(); persistCustom(); $("search").value = ""; buildPalette(); listMine();
+    msg(`Imported ${count} element${count === 1 ? "" : "s"} from ${file.name}!`);
+  } catch (err) {
+    msg("Import failed: " + err.message, true);
+  }
+};
+
+$("clearPack").onclick = () => {
+  if (!custom.size) return msg("No custom elements to delete.", true);
+  if (!confirm(`Delete all ${custom.size} custom element(s)?`)) return;
+  for (const name of [...custom.keys()]) {
+    const d = Registry.byName[name];
+    for (let i = 0; i < sim.type.length; i++) {
+      if (sim.type[i] === d.id) sim.become(i, 0);
+      if (sim.mem[i] === d.id && Registry.list[sim.type[i]].name === "clone") sim.mem[i] = 0;
+    }
+    d.hidden = true; d.react = []; d.above = d.below = d.dies = d.burn = undefined;
+    custom.delete(name);
+  }
+  Registry.compile(); undoState = null; selected = "sand";
+  persistCustom(); buildPalette(); listMine();
+  msg("Deleted all custom elements.");
+};
+
 $("labBtn").onclick = () => { $("lab").hidden = false; listMine(); };
 $("labClose").onclick = () => { $("lab").hidden = true; };
 
