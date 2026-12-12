@@ -12,6 +12,8 @@ define({ name: "plant", phase: "solid", color: ["#3f9b45","#358a3c","#4cac50"], 
   burn: { at: 220, chance: 0.1, time: 60, heat: 550 }, react: [{ with: "water", other: "plant", chance: 0.04 }], info: "Drinks water and grows." });
 define({ name: "flower", phase: "solid", color: ["#ff7eb6","#ffd166","#c792ff"], hardness: 0.1, tags: ["organic"], hidden: true, burn: { at: 200, chance: 0.2, time: 30 } });
 define({ name: "concrete", phase: "solid", color: ["#9e9e9b","#92928f","#a8a8a5"], heat: 0.2, hardness: 0.92, above: [1400,"lava"] });
+define({ name: "dry_ice", phase: "solid", color: ["#e3effa","#d2e3f5"], temp: -78, heat: 0.45, hardness: 0.35, above: [-50, "smoke"], info: "Sublimates straight into gas instead of melting." });
+define({ name: "sponge", phase: "solid", color: ["#e8c848","#d9b838"], hardness: 0.25, tags: ["organic"], burn: { at: 240, chance: 0.1, time: 80, into: "ash" }, react: [{ with: "#water", other: "empty", chance: 0.25 }, { with: "oil", other: "empty", chance: 0.2 }], info: "Absorbs water and oil." });
 
 
 /* ---------- powders ---------- */
@@ -39,6 +41,7 @@ define({ name: "sprout", phase: "solid", color: "#6fbf4a", hidden: true, tags: [
   } });
 define({ name: "cement", phase: "powder", color: ["#b5b5b0","#a8a8a3","#c2c2bd"], density: 1500, heat: 0.3, hardness: 0.25, above: [1450,"lava"],
    react: [{ with: "water", self: "wet_cement", other: "empty", chance: 0.08 }] });
+define({ name: "sodium", phase: "powder", color: ["#d8dce3","#c5cad3"], density: 970, conducts: true, explode: { at: 98, radius: 4 }, react: [{ with: "#water", self: "fire", other: "hydrogen", chance: 0.35 }], info: "Floats on water and explodes violently on contact." });
 
 
 /* ---------- liquids ---------- */
@@ -101,3 +104,18 @@ define({ name: "virus", phase: "liquid", category: "Machines", color: ["#e23fd0"
     }
     if (c.chance(0.25) && --c.mem <= 1) { c.become("ash"); return true; }
   } });
+define({ name: "ant", phase: "powder", category: "Machines", color: ["#d93829","#b82a1d"], density: 1200, tags: ["organic"], burn: { at: 180, chance: 0.3, time: 15, into: "ash" }, info: "Wanders around and tunnels through soft powders.",
+  update(c) {
+    if (c.is(0, 1, "empty")) return;
+    if (!c.mem) c.mem = c.chance(0.5) ? 1 : 2;
+    if (c.chance(0.06)) c.mem = c.mem === 1 ? 2 : 1;
+    const dx = c.mem === 1 ? 1 : -1;
+    const o = c.get(dx, 0);
+    if (!o) return;
+    if (!o.id || o.name === "sand" || o.name === "mud" || o.name === "sawdust") {
+      const j = c.set(dx, 0, "ant"); c.sim.mem[j] = c.mem; c.become("empty"); return true;
+    } else if (c.is(dx, -1, "empty") || c.is(dx, -1, "sand") || c.is(dx, -1, "mud")) {
+      const j = c.set(dx, -1, "ant"); c.sim.mem[j] = c.mem; c.become("empty"); return true;
+    } else c.mem = c.mem === 1 ? 2 : 1;
+  } });
+
