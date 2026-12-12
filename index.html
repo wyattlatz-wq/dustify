@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Dustify</title>
+
+</head>
+<body>
+<main>
+  <div id="bar">
+    <img src="favicon.png" alt="">
+    <h1>Dustify</h1>
+    <button id="pause" title="Space">Pause</button>
+    <button id="step" title="Period key">Step</button>
+    <button id="clear">Clear</button>
+    <button id="undo" title="Restore the canvas from before your last stroke, clear or load">Undo</button>
+    <span class="sep"></span>
+    <label>Brush <input id="size" type="range" min="0" max="60" value="5"></label>
+    <button id="shape">Circle</button>
+    <button id="replace" title="Paint over existing material">Replace: off</button>
+    <span class="sep"></span>
+    <button id="speed">Speed 1×</button>
+    <button id="thermal">Heat view</button>
+    <button id="save">Save</button>
+    <button id="load">Load</button>
+    <button id="demo">Demo</button>
+    <button id="labBtn">+ New element</button>
+  </div>
+  <div id="stage"><canvas id="view"></canvas><div id="readout">—</div><div id="fps"></div></div>
+</main>
+
+<aside>
+  <input id="search" type="search" placeholder="Search elements" aria-label="Search elements">
+  <div id="palette"></div>
+  <div id="info"></div>
+</aside>
+
+<section id="lab" hidden aria-label="Element editor">
+  <div class="row" style="justify-content:space-between;margin-top:0"><h1>New element</h1><button id="labClose">Close</button></div>
+  <p>Start from a template, edit it, then add it. It is saved in this browser. Reusing the name of one of your own elements updates it.</p>
+  <div class="row" id="templates"></div>
+  <textarea id="json" spellcheck="false" aria-label="Element definition (JSON)"></textarea>
+  <div class="row"><button id="add" class="on">Add element</button><button id="copy">Copy as code</button></div>
+  <div id="msg" role="status"></div>
+  <div id="mine"></div>
+  <p><b>Fields</b> (only <code>name</code>, <code>phase</code> and <code>color</code> are required)</p>
+  <table>
+    <tr><td>phase</td><td>"solid", "powder", "liquid" or "gas"</td></tr>
+    <tr><td>color</td><td>"#rrggbb", or a list of them</td></tr>
+    <tr><td>density</td><td>Heavier sinks. Air 1.2, oil 800, water 1000, sand 1600</td></tr>
+    <tr><td>temp</td><td>Temperature when painted, °C</td></tr>
+    <tr><td>heat</td><td>Heat conductivity, 0 to 1</td></tr>
+    <tr><td>above / below</td><td>[temperature, element] to melt, boil or freeze</td></tr>
+    <tr><td>burn</td><td>{at, chance, time, heat, into}</td></tr>
+    <tr><td>explode</td><td>{at, radius}</td></tr>
+    <tr><td>react</td><td>List of {with, self, other, chance, heat, minTemp, maxTemp, except}. "with" is a name, "#tag" or "*"</td></tr>
+    <tr><td>life / dies</td><td>[min, max] ticks, then turns into "dies"</td></tr>
+    <tr><td>conducts</td><td>true to carry electricity</td></tr>
+    <tr><td>hardness</td><td>Blast resistance, 0 to 1 (1 is indestructible)</td></tr>
+    <tr><td>flow</td><td>Liquid spread per tick, 1 to 8</td></tr>
+    <tr><td>glow, tags, category, label, info</td><td>Looks, grouping and description</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================== ENGINE
+     No DOM access in this block. You should not need to edit it to add elements. -->
+<script src="game.js" id="engine"></script>
+
+<!-- ================================================================ ELEMENTS
+  ADD YOUR OWN HERE. One define() call per element; it shows up in the palette by itself.
+
+  define({ name: "slime", phase: "liquid", color: ["#7bd36a", "#68c25a"], density: 1100, flow: 1 });
+
+  The field list is in the "+ New element" panel. For behaviour that data can't express, add
+  update(c) { ... }  (return true to skip normal movement). See "clone", "virus" and "seed".
+  c.get(dx,dy)  c.is(dx,dy,"water"|"#tag")  c.set(dx,dy,"fire")  c.become("ash")
+  c.chance(0.1)  c.rand(3)  c.temp  c.mem (one spare number per particle)
+-->
+<script src="elements.js" id="elements"></script>
+
+<script src="ui.js" id="ui"></script>
+</body>
+</html>
