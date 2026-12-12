@@ -17,7 +17,7 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 * **Sandbox Controls:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and **Save/Load** support.
 * **Shareable Build Codes:** Click **Share** to copy a `DUSTIFY1:` code of your world (including custom paint colors) and **Import** to load builds shared by others.
 * **Sandbox Controls:** Includes a **Heat View** mode, simulation speed controls, brush size & shape toggles, **Undo**, and local **Save/Load** support.
-
+* **5 Preset Worlds:** Jump straight into **Classic Demo**, **Ant Farm**, **Spider Cave**, **Volcano**, or **Bomb Lab** from the **Worlds…** menu.
 
 ## Controls & Shortcuts
 * **Left Click / Touch Drag:** Draw selected element or tool
