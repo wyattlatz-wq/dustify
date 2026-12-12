@@ -36,11 +36,11 @@ A browser-based falling-sand and cellular automata physics simulator with a buil
 * **`B`:** Toggle Brush Shape (Circle / Square)
 * **`Esc`:** Close element editor
 
-## Creating Custom Elements
+## Creating & Sharing Custom Element Packs
 1. Click **+ New element** in the top toolbar.
 2. Pick a starter template (`Powder`, `Liquid`, `Gas`, `Solid`, or `Explosive`) or write your own JSON.
-3. Customize properties like `density`, `temp`, `heat`, `burn`, `explode`, `conducts`, and `react` rules.
-4. Click **Add element** to test it immediately in the sandbox.
+3. Click **Add element** to test it immediately in the sandbox.
+4. Use **Export pack (.json)** to download all your custom elements as a `dustify-pack.json` file, **Import pack (.json)** to load someone else's pack, or **Delete** / **Delete all** to manage your custom list.
 
 ## Community Elements & Modding
 Made a cool element using the **+ New element** editor? Submit it to be added to the official game!
