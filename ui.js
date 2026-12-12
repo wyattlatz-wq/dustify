@@ -121,7 +121,31 @@ function drawCursor() {
     if (!inBrush(x, y + 1, r) || gy === H - 1) ctx.rect(x0, y1 - 1, k, 1);
   }
   ctx.fillStyle = "#ffffffb0"; ctx.fill();
+
+  if (pointer.down && pointer.line) {
+    ctx.save();
+    ctx.strokeStyle = pointer.erase ? "#ff5a5ab0" : "#ffffffb0";
+    ctx.lineWidth = Math.max(1.5, k * 0.6);
+    ctx.setLineDash([k * 2, k * 1.5]);
+    ctx.beginPath();
+    ctx.moveTo((pointer.lx + 0.5) * k, (pointer.ly + 0.5) * k);
+    ctx.lineTo((pointer.x + 0.5) * k, (pointer.y + 0.5) * k);
+    ctx.stroke();
+    ctx.restore();
+  } else if (pointer.down && pointer.box) {
+    ctx.save();
+    const x0 = Math.min(pointer.lx, pointer.x) * k, y0 = Math.min(pointer.ly, pointer.y) * k;
+    const w = (Math.abs(pointer.x - pointer.lx) + 1) * k, h = (Math.abs(pointer.y - pointer.ly) + 1) * k;
+    ctx.strokeStyle = pointer.erase ? "#ff5a5ab0" : "#ffffffb0";
+    ctx.lineWidth = Math.max(1.5, k * 0.6);
+    ctx.setLineDash([k * 2, k * 1.5]);
+    ctx.strokeRect(x0, y0, w, h);
+    if (pointer.fill) { ctx.fillStyle = pointer.erase ? "#ff5a5a25" : "#ffffff25"; ctx.fillRect(x0, y0, w, h); }
+    ctx.restore();
+  }
+
 }
+
 
 /* ---- tools and painting ---- */
 const TOOLS = {
@@ -154,7 +178,7 @@ function dab(cx, cy, dx, dy) {
   }
 }
 function paint() {
-  if (!pointer.down) return;
+  if (!pointer.down || pointer.line || pointer.box) return;
   const dx = pointer.x - pointer.lx, dy = pointer.y - pointer.ly;
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / Math.max(1, +$("size").value / 2)));
   for (let s = 1; s <= n; s++) dab(Math.round(pointer.lx + dx * s / n), Math.round(pointer.ly + dy * s / n), dx, dy);
@@ -175,11 +199,24 @@ canvas.addEventListener("pointerdown", e => {
   }
   try { canvas.setPointerCapture(e.pointerId); } catch {}
   locate(e); snapshot();
-  Object.assign(pointer, { down: true, over: true, erase: e.button === 2, lx: pointer.x, ly: pointer.y });
-  paint();
+  const box = e.altKey || e.ctrlKey || e.metaKey;
+  const line = !box && e.shiftKey;
+  Object.assign(pointer, { down: true, over: true, erase: e.button === 2, line, box, fill: box && e.shiftKey, lx: pointer.x, ly: pointer.y });
+  if (!line && !box) paint();
 });
 canvas.addEventListener("pointermove", e => { locate(e); pointer.over = true; });
-for (const ev of ["pointerup","pointercancel"]) canvas.addEventListener(ev, () => { pointer.down = false; });
+for (const ev of ["pointerup","pointercancel"]) canvas.addEventListener(ev, () => {
+  if (pointer.down && pointer.line) { pointer.line = false; paint(); }
+  else if (pointer.down && pointer.box) {
+    const x0 = Math.min(pointer.lx, pointer.x), x1 = Math.max(pointer.lx, pointer.x);
+    const y0 = Math.min(pointer.ly, pointer.y), y1 = Math.max(pointer.ly, pointer.y);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (pointer.fill || x === x0 || x === x1 || y === y0 || y === y1) dab(x, y, 0, 0);
+    }
+  }
+  pointer.down = false; pointer.line = false; pointer.box = false; pointer.fill = false;
+});
+
 canvas.addEventListener("pointerleave", () => { if (!pointer.down) pointer.over = false; });
 canvas.addEventListener("mousedown", e => { if (e.button === 1) e.preventDefault(); }); // no autoscroll
 canvas.addEventListener("contextmenu", e => e.preventDefault());
@@ -275,14 +312,20 @@ function demo() {
 }
 $("demo").onclick = () => { snapshot(); demo(); };
 addEventListener("keydown", e => {
-  if (e.target.matches("input[type=search],textarea") || e.ctrlKey || e.metaKey) return;
+  if (e.target.matches("input,textarea,select") || e.ctrlKey || e.metaKey) return;
+  const k = e.key.toLowerCase();
   if (e.code === "Space") { e.preventDefault(); togglePause(); }
   else if (e.key === ".") $("step").click();
   else if (e.key === "[") $("size").value = +$("size").value - 1;
   else if (e.key === "]") $("size").value = +$("size").value + 1;
-  else if (e.key === "e") select("empty");
+  else if (k === "e") select("empty");
+  else if (k === "z") $("undo")?.click();
+  else if (k === "c") $("clear")?.click();
+  else if (k === "h") $("thermal")?.click();
+  else if (k === "b") $("shape")?.click();
   else if (e.key === "Escape") $("lab").hidden = true;
 });
+
 
 /* ---- element editor ---- */
 const TEMPLATES = {
