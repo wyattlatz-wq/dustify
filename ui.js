@@ -10,6 +10,23 @@ const store = {
 const custom = new Map();
 const builtIn = new Set(Registry.list.map(d => d.name));
 function addCustom(src) {
+  if (src && src.kind === "tool") {
+    if (!/^[a-z][a-z0-9_]*$/.test(src.name || "")) throw new Error('"name" must be lowercase letters, digits or _');
+    if (builtInTools.has(src.name) || Registry.byName[src.name]) throw new Error(`"${src.name}" is already in use. Pick another name.`);
+    if (!/^#[0-9a-f]{6}$/i.test(src.color || "")) throw new Error('"color" must be "#rrggbb"');
+    if (typeof src.code !== "string" || !src.code.trim()) throw new Error('"code" must be a non-empty JavaScript string.');
+    let fn;
+    try { fn = new Function("i", "dx", "dy", "x", "y", "sim", "Registry", src.code); }
+    catch (e) { throw new Error("Tool code syntax error: " + e.message); }
+    TOOLS[src.name] = {
+      label: src.label || src.name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()),
+      color: src.color,
+      info: src.info || "Custom tool.",
+      apply: (i, dx, dy) => fn(i, dx, dy, i % W, i / W | 0, sim, Registry)
+    };
+    custom.set(src.name, src);
+    return;
+  }
   if (builtIn.has(src.name)) throw new Error(`"${src.name}" is a built-in element. Pick another name.`);
   if ("update" in src || "source" in src) throw new Error('"update" code only works when added in the file itself.');
   const old = Registry.byName[src.name], oldSrc = old && old.source;
@@ -157,12 +174,16 @@ function drawCursor() {
 const TOOLS = {
   spark: { label: "Spark", color: "#fff27a", info: "Electrify conductors, light flammables.", apply: i => sim.zap(i) },
   heat:  { label: "Heat", color: "#ff6a3d", info: "Raise temperature.", apply: i => sim.temp[i] = Math.min(3000, sim.temp[i] + 40) },
-  cool:  { label: "Cool", color: "#5ac8ff", info: "Lower temperature.", apply: i => sim.temp[i] = Math.max(-250, sim.temp[i] - 40) },
+  cool:  { label: "Cool", color: "#5ac8ff", info: "Lower temperature and extinguish fires.", apply: i => {
+    sim.temp[i] = Math.max(-250, sim.temp[i] - 80);
+    sim.burn[i] = 0;
+    if (Registry.list[sim.type[i]].name === "fire") sim.become(i, Registry.byName.smoke.id);
+  } },
   push:  { label: "Push", color: "#d0d4dc", info: "Drag to fling powders and liquids.", apply: (i, dx, dy) => {
     const p = Registry.list[sim.type[i]].phase;
     if (sim.type[i] && (p === "powder" || p === "liquid")) { sim.vx[i] = Math.max(-5, Math.min(5, dx)); sim.vy[i] = Math.max(-5, Math.min(5, dy - 0.5)); }
   } },
-  paint: { label: "Paint", color: "#ff4d6d", info: "Dye existing particles any custom color.", apply: i => {
+  paint: { label: "Paint", color: $("paintColor").value, info: "Dye existing particles any custom color.", apply: i => {
     if (!sim.type[i]) return;
     const [r, g, b] = hex($("paintColor").value);
     const f = 0.94 + ((sim.shade[i] * 7) % 16) / 130;
@@ -173,7 +194,10 @@ const TOOLS = {
     sim.addWind(x, y, dx * 0.9 * scale, dy * 0.9 * scale);
     sim.addPressure(x, y, Math.hypot(dx, dy) * 0.35 * scale);
   } },
+    unpaint: { label: "Unpaint", color: "#8d93a0", info: "Strip custom paint colors back to the element's natural color.", apply: i => { sim.tint[i] = 0; } }
+
 };
+const builtInTools = new Set(Object.keys(TOOLS));
 $("paintColor").oninput = () => select("paint");
 let selected = "sand", square = false, replace = false;
 const pointer = { x: 0, y: 0, lx: 0, ly: 0, down: false, over: false, erase: false };
@@ -189,7 +213,7 @@ const snapshot = () => {
 };
 
 function dab(cx, cy, dx, dy) {
-  const r = +$("size").value, name = pointer.erase ? "empty" : selected, tool = TOOLS[name];
+  const r = +$("size").value, name = pointer.erase ? (selected === "paint" ? "unpaint" : "empty") : selected, tool = TOOLS[name];
   const d = Registry.byName[name];
   const loose = d && name !== "empty" && d.phase !== "solid" && r > 1;
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
@@ -497,6 +521,33 @@ const TEMPLATES = {
   Solid: { name: "wax", phase: "solid", color: "#efe3b8", above: [60, "oil"], burn: { at: 250, chance: 0.04, time: 200 } },
   Explosive: { name: "c4", label: "C4", phase: "solid", color: "#d8d2a8", explode: { at: 500, radius: 20 } }
 };
+const TOOL_TEMPLATES = {
+  Vortex: { kind: "tool", name: "vortex", label: "Vortex", color: "#a67cff", info: "Pulls nearby powders and liquids toward the cursor.", code: "if (sim.type[i]) { sim.vx[i] += (pointer.x - x) * 0.15; sim.vy[i] += (pointer.y - y) * 0.15; }" },
+  Midas: { kind: "tool", name: "midas", label: "Midas Touch", color: "#ffd54f", info: "Turns any solid or powder into gold.", code: "const p = Registry.list[sim.type[i]].phase; if (sim.type[i] && (p === 'solid' || p === 'powder')) sim.spawn(x, y, 'gold');" },
+  Freeze: { kind: "tool", name: "deep_freeze", label: "Deep Freeze", color: "#7ce8ff", info: "Instantly freezes cells to -200°C.", code: "sim.temp[i] = -200; sim.burn[i] = 0;" },
+  Shockwave: { kind: "tool", name: "shockwave", label: "Shockwave", color: "#ff7043", info: "Creates an air pressure blast without fire.", code: "sim.addPressure(x, y, 2.5);" }
+};
+
+let labMode = "element";
+function setLabMode(mode) {
+  labMode = mode;
+  $("modeEl").classList.toggle("on", mode === "element");
+  $("modeTool").classList.toggle("on", mode === "tool");
+  $("labTitle").textContent = mode === "element" ? "New element" : "New tool";
+  $("add").textContent = mode === "element" ? "Add element" : "Add tool";
+  $("elHelp").hidden = $("elFields").hidden = mode !== "element";
+  $("toolFields").hidden = mode !== "tool";
+  const bank = mode === "element" ? TEMPLATES : TOOL_TEMPLATES;
+  $("templates").replaceChildren(...Object.entries(bank).map(([label, t]) => {
+    const b = document.createElement("button"); b.textContent = label;
+    b.onclick = () => { $("json").value = pretty(t); msg(""); };
+    return b;
+  }));
+  $("json").value = pretty(Object.values(bank)[0]);
+  msg("");
+}
+$("modeEl").onclick = () => setLabMode("element");
+$("modeTool").onclick = () => setLabMode("tool");
 const pretty = o => "{\n" + Object.entries(o).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n") + "\n}";
 const msg = (text, bad) => { $("msg").textContent = text; $("msg").style.color = bad ? "#ff8a80" : "#8fe0a0"; };
 for (const [label, t] of Object.entries(TEMPLATES)) {
@@ -509,15 +560,28 @@ function listMine() {
   $("mine").replaceChildren(...[...custom].map(([name, src]) => {
     const row = document.createElement("div"); row.className = "row";
     const edit = document.createElement("button"); edit.textContent = "Edit " + name;
-    edit.onclick = () => { $("json").value = pretty(src); msg(""); };
+    edit.onclick = () => {
+      setLabMode(src.kind === "tool" ? "tool" : "element");
+      $("json").value = pretty(src);
+      msg("");
+    };
     const del = document.createElement("button"); del.textContent = "Delete";
     del.onclick = () => {
+      if (src.kind === "tool") {
+        delete TOOLS[name]; custom.delete(name);
+        if (selected === name) select("sand");
+        persistCustom(); buildPalette(); listMine();
+        return msg(`Deleted tool ${name}.`);
+      }
       const user = Registry.list.find(d => d.name !== name && !d.hidden && Registry.references(d).includes(name));
       if (user) return msg(`${user.name} still uses ${name}. Change that first.`, true);
       const d = Registry.byName[name];
-      for (let i = 0; i < sim.type.length; i++) { if (sim.type[i] === d.id) sim.become(i, 0); if (sim.mem[i] === d.id && Registry.list[sim.type[i]].name === "clone") sim.mem[i] = 0; }
+      for (let i = 0; i < sim.type.length; i++) {
+        if (sim.type[i] === d.id) sim.become(i, 0);
+        if (sim.mem[i] === d.id && Registry.list[sim.type[i]].name === "clone") sim.mem[i] = 0;
+      }
       d.hidden = true; d.react = []; d.above = d.below = d.dies = d.burn = undefined; custom.delete(name);
-      Registry.compile(); undoStack.length = 0; redoStack.length = 0; redoStack.length = 0; if (selected === name) selected = "sand";
+      Registry.compile(); undoStack.length = 0; redoStack.length = 0; if (selected === name) selected = "sand";
       persistCustom(); buildPalette(); listMine(); msg(`Deleted ${name}.`);
     };
     row.append(edit, del); return row;
@@ -568,9 +632,13 @@ $("packFile").onchange = async e => {
 };
 
 $("clearPack").onclick = () => {
-  if (!custom.size) return msg("No custom elements to delete.", true);
-  if (!confirm(`Delete all ${custom.size} custom element(s)?`)) return;
+  if (!custom.size) return msg("No custom elements or tools to delete.", true);
+  if (!confirm(`Delete all ${custom.size} custom item(s)?`)) return;
   for (const name of [...custom.keys()]) {
+    if (custom.get(name)?.kind === "tool") {
+      delete TOOLS[name]; custom.delete(name);
+      continue;
+    }
     const d = Registry.byName[name];
     for (let i = 0; i < sim.type.length; i++) {
       if (sim.type[i] === d.id) sim.become(i, 0);
@@ -579,9 +647,9 @@ $("clearPack").onclick = () => {
     d.hidden = true; d.react = []; d.above = d.below = d.dies = d.burn = undefined;
     custom.delete(name);
   }
-  Registry.compile(); undoStack.length = 0; selected = "sand";
+  Registry.compile(); undoStack.length = 0; redoStack.length = 0; select("sand");
   persistCustom(); buildPalette(); listMine();
-  msg("Deleted all custom elements.");
+  msg("Deleted all custom elements and tools.");
 };
 
 $("labBtn").onclick = () => { $("lab").hidden = false; listMine(); };
@@ -593,6 +661,10 @@ $("info").append(document.createElement("br"), "Try: Spark the metal strip besid
 let acc = 0, last = performance.now(), frames = 0, since = last;
 function loop(now) {
   const dt = Math.min(100, now - last); last = now;
+  TOOLS.paint.color = $("paintColor").value;
+  const paintIcon = document.querySelector('#palette button[data-name="paint"] i')
+      || [...document.querySelectorAll('#palette button')].find(b => b.textContent.trim() === "Paint")?.querySelector("i");
+    if (paintIcon) paintIcon.style.background = TOOLS.paint.color;
   paint();
   if (!paused) {
     acc += dt * 0.06 * speed; // 60 ticks per second at 1x

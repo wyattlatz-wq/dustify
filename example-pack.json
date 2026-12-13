@@ -1,17 +1,19 @@
 /* ============================================================================
-   DUSTIFY EXAMPLE ELEMENT PACK (example-pack.json)
+   DUSTIFY EXAMPLE ELEMENT & TOOL PACK (example-pack.json)
    ============================================================================
    HOW TO USE THIS FILE:
    1. Open Dustify and click "+ New element" in the top toolbar.
-   2. Click "Import pack (.json)" and select this file to load all 4 elements.
+   2. Click "Import pack (.json)" and select this file to load all 4 elements
+      and 1 custom tool.
    3. Open this file in any text editor (Notepad, VS Code) to copy, edit,
-      or add your own elements inside the [ ... ] list!
+      or add your own elements and tools inside the [ ... ] list!
 
    RULES FOR MAKING YOUR OWN PACK:
    - The whole file must be wrapped in square brackets [ ... ].
-   - Each element is wrapped in curly braces { ... } and separated by a comma.
-   - Do NOT put a comma after the very last property or the very last element!
-   - Only "name", "phase", and "color" are required—everything else is optional.
+   - Each item is wrapped in curly braces { ... } and separated by a comma.
+   - Do NOT put a comma after the very last property or the very last item!
+   - Elements require "name", "phase", and "color".
+   - Custom tools require "kind": "tool", "name", "color", and "code".
    ============================================================================ */
 
 [
@@ -36,7 +38,7 @@
     "flow": 1,                    // Thick, slow liquid (1 = sticky, 8 = super runny)
     "tags": ["organic"],          // Lets fire, acid, and creatures recognize it
     "above": [160, "smoke"],      // Boils into smoke above 160°C
-    "below": [-10, "ice"],        // Freezes into solid wax below -10°C
+    "below": [-10, "ice"],        // Freezes below -10°C
     "react": [
       // When honey touches water, it dissolves into more water (chance 0.05 = 5% per tick)
       { "with": "water", "self": "water", "chance": 0.05 }
@@ -52,7 +54,7 @@
     "color": ["#ff4dff", "#d926ff"],
     "density": 0.4,               // Air is 1.2—lower numbers rise faster
     "glow": true,
-    "life":[180, 320],           // Disappears after 180 to 320 simulation ticks
+    "life":[180,320],           // Disappears after 180 to 320 simulation ticks
     "dies": "empty",              // What it turns into when life runs out
     "burn": {
       "at": 150,                  // Ignites at 150°C
@@ -75,9 +77,20 @@
     "conducts": true,             // Carries sparks from batteries!
     "glow": true,
     "explode": {
-      "at": 250,                  // Detonates when heated to 250°C
+      "at": 250,                  // Detonates when heated to 250°C or zapped
       "radius": 18                // Explosion radius (1 to 30)
     },
     "info": "Conductive energy cell that detonates violently when sparked or heated."
+  },
+
+  // 5. CUSTOM TOOL: Shows how to create your own interactive brush
+  {
+    "kind": "tool",               // Required so Dustify loads this into the Tools list
+    "name": "vortex",             // Lowercase letters, numbers, or _
+    "label": "Vortex",            // Button name in the Tools sidebar
+    "color": "#a67cff",           // Single "#rrggbb" icon color
+    "info": "Pulls nearby powders and liquids toward your cursor.",
+    // JavaScript run on each brushed cell (variables: i, x, y, dx, dy, sim, Registry)
+    "code": "if (sim.type[i]) { sim.vx[i] += (pointer.x - x) * 0.15; sim.vy[i] += (pointer.y - y) * 0.15; }"
   }
 ]

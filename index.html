@@ -53,7 +53,15 @@
 </aside>
 
 <section id="lab" hidden aria-label="Element editor">
-  <div class="row" style="justify-content:space-between;margin-top:0"><h1>New element</h1><button id="labClose">Close</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:0">
+    <h1 id="labTitle">New element</h1>
+    <div class="row" style="margin:0">
+      <button id="modeEl" class="on">Element</button>
+      <button id="modeTool">Tool</button>
+      <button id="labClose">Close</button>
+    </div>
+  </div>
+
   <p>Start from a template, edit it, then add it. It is saved in this browser. Reusing the name of one of your own elements updates it.</p>
   <div class="row" id="templates"></div>
   <textarea id="json" spellcheck="false" aria-label="Element definition (JSON)"></textarea>
@@ -66,8 +74,8 @@
   </div>
   <div id="msg" role="status"></div>
   <div id="mine"></div>
-  <p><b>Fields</b> (only <code>name</code>, <code>phase</code> and <code>color</code> are required)</p>
-  <table>
+  <p id="elHelp"><b>Fields</b> (only <code>name</code>, <code>phase</code> and <code>color</code> are required)</p>
+  <table id="elFields">
     <tr><td>phase</td><td>"solid", "powder", "liquid" or "gas"</td></tr>
     <tr><td>color</td><td>"#rrggbb", or a list of them</td></tr>
     <tr><td>density</td><td>Heavier sinks. Air 1.2, oil 800, water 1000, sand 1600</td></tr>
@@ -83,6 +91,17 @@
     <tr><td>flow</td><td>Liquid spread per tick, 1 to 8</td></tr>
     <tr><td>glow, tags, category, label, info</td><td>Looks, grouping and description</td></tr>
   </table>
+  <div id="toolFields" hidden>
+    <p><b>Tool Fields</b> (<code>name</code>, <code>color</code> and <code>code</code> are required)</p>
+    <table>
+      <tr><td>kind</td><td>Must be <code>"tool"</code></td></tr>
+      <tr><td>name</td><td>Lowercase letters, digits or _ (e.g. <code>"vortex"</code>)</td></tr>
+      <tr><td>label</td><td>Button name shown in the Tools list</td></tr>
+      <tr><td>color</td><td><code>"#rrggbb"</code> icon color</td></tr>
+      <tr><td>info</td><td>Description shown when selected</td></tr>
+      <tr><td>code</td><td>JS run per brushed cell. Variables: <code>i</code> (cell), <code>x, y</code> (coords), <code>dx, dy</code> (drag), <code>sim</code>, <code>Registry</code></td></tr>
+    </table>
+  </div>
 </section>
 
 <!-- ================================================================== ENGINE

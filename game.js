@@ -238,7 +238,7 @@ class Sim {
     if (d.belowId >= 0 && T < d.below[0]) return this.become(i, d.belowId, true);
     if (d.burn) {
       if (this.burn[i]) { if (this.burning(i, x, y, d)) return; }
-      else if (T >= d.burn.at) this.ignite(i);
+   else if (T >= d.burn.at && this.hasOxygen(x, y)) this.ignite(i);
     }
     if (d.life) {
       if (this.life[i] === 0) return this.become(i, d.diesId);
@@ -267,16 +267,43 @@ class Sim {
     if (d.phase === "gas") this.moveGas(i, x, y, d);
     else if (d.phase !== "solid") this.moveFalling(i, x, y, d);
   }
+  hasOxygen(x, y) {
+    const fire = Registry.byName.fire?.id;
+    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+      if ((!ox && !oy) || !this.inside(x + ox, y + oy)) continue;
+      const t = this.type[(y + oy) * this.w + (x + ox)];
+      if (!t || t === fire) return true;
+    }
+    return false;
+  }
 
   burning(i, x, y, d) {
     const L = Registry.list, b = d.burn, fire = Registry.byName.fire.id, water = Registry.byName.water;
+    if (water) for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      if (!this.inside(x + dx, y + dy)) continue;
+      const j = (y + dy) * this.w + (x + dx);
+      if (L[this.type[j]].tags.includes("water")) {
+        const q = [i];
+        for (let h = 0; h < q.length && q.length < 150; h++) {
+          const cur = q[h], cx = cur % this.w, cy = cur / this.w | 0;
+          for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+            if (!this.inside(cx + ox, cy + oy)) continue;
+            const k = (cy + oy) * this.w + (cx + ox);
+            if (this.burn[k]) { this.burn[k] = 0; q.push(k); }
+            if (this.temp[k] > 30) this.temp[k] = 25;
+          }
+        }
+        if (this.chance(0.15) && Registry.byName.steam) this.become(j, Registry.byName.steam.id);
+        return false;
+      }
+    }
+    if (!this.hasOxygen(x, y)) { this.burn[i] = 0; return false; }
     this.temp[i] = Math.max(this.temp[i], b.heat || 600);
     const nx = x + (this.rng() * 3 | 0) - 1, ny = y + (this.rng() * 3 | 0) - 1;
     if (this.inside(nx, ny)) {
       const j = ny * this.w + nx, o = L[this.type[j]];
-      if (water && o.tags.includes("water")) { this.burn[i] = 0; this.temp[i] = 60; return false; }
       if (!this.type[j]) { if (this.chance(0.3)) { this.become(j, fire); this.temp[j] = b.heat || 600; } }
-      else if (o.burn && this.chance(o.burn.chance || 0.05)) this.ignite(j);
+      else if (o.burn && this.chance(o.burn.chance || 0.05) && this.hasOxygen(nx, ny)) this.ignite(j);
       else if (o.explode) this.ignite(j);
     }
     if (--this.burn[i] === 0) {
